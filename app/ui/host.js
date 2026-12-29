@@ -140,8 +140,9 @@ async function call() {
   peer.onicecandidate = e => e.candidate && send({ type: 'ice', candidate: e.candidate });
   peer.ontrack = e => {
     if (e.transceiver === slots[2]) { $('playerScreen').srcObject = new MediaStream([e.track]); return; }
-    remoteCam.addTrack(e.track);
-    $('playerCam').srcObject = remoteCam;
+    // Звук играем отдельно: без камеры пустая видеодорожка блокирует весь плеер
+    if (e.track.kind === 'audio') $('playerVoice').srcObject = new MediaStream([e.track]);
+    else { remoteCam.addTrack(e.track); $('playerCam').srcObject = remoteCam; }
     update();
   };
   await peer.setLocalDescription(await peer.createOffer());

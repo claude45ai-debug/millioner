@@ -23,8 +23,8 @@ async function onMessage(m) {
     const remote = new MediaStream();
     peer.onicecandidate = e => e.candidate && send({ type: 'ice', candidate: e.candidate });
     peer.ontrack = e => {
+      if (e.track.kind === 'audio') { document.getElementById('voice').srcObject = new MediaStream([e.track]); return; }
       remote.addTrack(e.track);
-      document.getElementById('voice').srcObject = remote;
       doc().querySelector('#camHost video').srcObject = remote;
     };
     await peer.setRemoteDescription(m.sdp);

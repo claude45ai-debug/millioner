@@ -51,6 +51,15 @@ function connect(role, onMessage) {
 const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
 async function localMedia() {
-  try { return await navigator.mediaDevices.getUserMedia({ video: { width: 640 }, audio: { echoCancellation: true } }); }
-  catch (e) { alert('Нет доступа к камере или микрофону: ' + e.message); return new MediaStream(); }
+  const audio = { echoCancellation: true }, video = { width: 640 };
+  // Камеры может не быть (или она занята): тогда берём хотя бы микрофон
+  for (const want of [{ audio, video }, { audio }, { video }]) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia(want);
+      if (!want.audio) alert('Микрофон не найден, вас не будет слышно');
+      return stream;
+    } catch (e) { console.warn(e.name, e.message); }
+  }
+  alert('Не найдены ни микрофон, ни камера');
+  return new MediaStream();
 }
