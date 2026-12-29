@@ -4,7 +4,33 @@
   "description": "Кто хочет стать миллионером для стрима",
   "author": "me",
   "main": "main.js",
-  "scripts": { "start": "electron .", "dist": "electron-builder --win portable --publish never" },
-  "devDependencies": { "electron": "^38.0.0", "electron-builder": "^26.0.0" },
-  "build": { "appId": "local.millionaire", "productName": "Millionaire", "files": ["main.js", "preload.js", "ui/**"] }
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never",
+    "release": "electron-builder --win --publish always"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "local.millionaire",
+    "productName": "Millionaire",
+    "files": [
+      "main.js",
+      "preload.js",
+      "ui/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "artifactName": "Millionaire-Setup-${version}.${ext}"
+    },
+    "publish": {
+      "provider": "github",
+      "releaseType": "release"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.0.0"
+  }
 }

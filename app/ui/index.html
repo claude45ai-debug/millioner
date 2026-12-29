@@ -6,8 +6,10 @@
 <label>Ник ведущего / игрока<input id="name" required maxlength="20"></label>
 <button name="role" value="player">Я игрок</button> <button name="role" value="host">Я ведущий</button>
 <p>Игрок: окно станет полноэкранным, ведущий увидит вашу камеру, микрофон и основной экран. Выход: Ctrl+Shift+Q.</p>
+<p id="ver"></p>
 </form>
 <script>
+window.api?.onUpdate(t => ver.textContent = t);
 const ids = ['server', 'room', 'name'];
 const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
 ids.forEach(k => document.getElementById(k).value = get(k));
