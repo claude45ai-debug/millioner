@@ -12,12 +12,14 @@ jobs:
     defaults:
       run:
         working-directory: app
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install
       - run: npm version 0.3.${{ github.run_number }} --no-git-tag-version
-      - run: npm run release
+      - run: npm run dist
+      - run: gh release create v0.3.${{ github.run_number }} dist/*.exe dist/*.blockmap dist/latest.yml --target ${{ github.sha }} --title v0.3.${{ github.run_number }} --notes "auto"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
