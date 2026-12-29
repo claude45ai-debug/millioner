@@ -25,10 +25,12 @@
       "target": "nsis",
       "artifactName": "Millionaire-Setup-${version}.${ext}"
     },
-    "publish": {
-      "provider": "github",
-      "releaseType": "release"
-    }
+ "publish": {
+  "provider": "github",
+  "owner": "claude45ai-debug",
+  "repo": "millioner",
+  "releaseType": "release"
+}
   },
   "dependencies": {
     "electron-updater": "^6.0.0"
