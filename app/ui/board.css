@@ -1,0 +1,20 @@
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
+body{background:#0b1440 radial-gradient(#ffffff22 1px,transparent 1px) 0 0/14px 14px;color:#fff;font-family:Jost,Segoe UI,Arial,sans-serif;display:grid;place-items:center}
+#stage{width:min(100vw,177.78vh);height:min(56.25vw,100vh);position:relative;font-size:min(1vw,1.778vh)}
+.cam{position:absolute;top:8%;width:30%;height:47%;border:.15em solid #8ea2ff;border-radius:1em;background:#000}
+.cam video{width:100%;height:100%;object-fit:cover;border-radius:1em}
+.cam span{position:absolute;bottom:-1.4em;left:20%;width:60%;text-align:center;background:#12215f;border:.1em solid #8ea2ff;border-radius:2em;padding:.4em;font-size:1.4em}
+#camHost{right:1%}#camPlayer{left:1%}
+#win{position:absolute;top:3%;width:100%;text-align:center;font-size:2em}#win small{display:block;font-size:.5em;opacity:.6}
+#circle{position:absolute;left:38.5%;top:14%;width:23%;aspect-ratio:1;border-radius:50%;border:1em solid #8ea2ff;background:#0a0f2e;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:1em}
+#label{font-size:1.8em}#value{font-size:3.2em;font-weight:700}
+#status{position:absolute;top:56%;width:100%;text-align:center;font-size:1.3em;min-height:1.5em}
+#lines{position:absolute;top:61%;width:100%;display:flex;justify-content:center;gap:1em}
+#lines b{border:.1em solid #8ea2ff;background:#16277a;border-radius:2em;padding:.3em 1em;font-size:1.4em;min-width:3.6em;text-align:center}
+#lines b.used{opacity:.3}#lines b.on{background:#d6336c}
+.hex{background:linear-gradient(#1f3aa8,#0f1f66);clip-path:polygon(4% 50%,8% 0,92% 0,96% 50%,92% 100%,8% 100%)}
+#question{position:absolute;left:16%;width:68%;top:69%;height:14%;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 7%;font-size:1.7em}
+#answers{position:absolute;left:16%;width:68%;top:84.5%;display:grid;grid-template-columns:1fr 1fr;gap:.8em}
+#answers div{padding:.55em 10%;font-size:1.5em;min-height:2.4em}
+#answers div.sel{background:#e8b100;color:#000}#answers div.correct{background:#22c75a;color:#000}#answers div.wrong{background:#c62828}
+#answers div.gone{visibility:hidden}

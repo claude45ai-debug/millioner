@@ -1,0 +1,19 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Миллионер — пульт ведущего</title><link rel="stylesheet" href="app.css">
+<body class="host">
+<main>
+  <div class="row"><button id="openBoard">Открыть окно эфира (для OBS)</button><label style="margin:0">Свои вопросы: <input type="file" id="file" accept=".json"></label></div>
+  <h2 id="title"></h2><p id="q"></p>
+  <div class="row ans"><button></button><button></button><button></button><button></button></div>
+  <div class="row"><button id="reveal">Открыть ответ</button><button id="next">Следующий вопрос</button><button id="take">Забрать деньги</button><button id="reset">Новая игра</button></div>
+  <div class="row"><button id="fifty">50:50</button><button id="hall">Помощь зала</button><button id="call">Звонок другу</button><button id="pickup">Трубку подняли (60 с)</button><button id="heart">♥ Право на ошибку</button></div>
+  <p id="info"></p>
+</main>
+<aside>
+  <b id="online">Игрок не подключён</b>
+  <p id="guardText"></p>
+  <p>Камера игрока</p><video id="playerCam" autoplay playsinline></video>
+  <p>Экран игрока (в эфир не идёт)</p><video id="playerScreen" autoplay playsinline muted></video>
+</aside>
+<div id="alarm" hidden><div><p>⚠ ОПАСНОСТЬ</p><p id="alarmText"></p><button id="alarmOk">Понял</button></div></div>
+<script src="common.js"></script><script src="questions.js"></script><script src="host.js"></script>
+</body></html>

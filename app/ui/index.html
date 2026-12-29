@@ -1,0 +1,20 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Миллионер</title><link rel="stylesheet" href="app.css">
+<body class="start"><form id="f">
+<h1>Кто хочет стать миллионером</h1>
+<label>Адрес сервера<input id="server" required placeholder="wss://имя.onrender.com"></label>
+<label>Код комнаты<input id="room" required minlength="4" placeholder="придумайте, например kot-7351"></label>
+<label>Ник ведущего / игрока<input id="name" required maxlength="20"></label>
+<button name="role" value="player">Я игрок</button> <button name="role" value="host">Я ведущий</button>
+<p>Игрок: окно станет полноэкранным, ведущий увидит вашу камеру, микрофон и основной экран. Выход: Ctrl+Shift+Q.</p>
+</form>
+<script>
+const ids = ['server', 'room', 'name'];
+const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+ids.forEach(k => document.getElementById(k).value = get(k));
+f.onsubmit = e => {
+  e.preventDefault();
+  const q = new URLSearchParams();
+  ids.forEach(k => { const v = document.getElementById(k).value.trim(); q.set(k, v); try { localStorage.setItem(k, v); } catch {} });
+  location.href = (e.submitter.value === 'host' ? 'host.html?' : 'player.html?') + q;
+};
+</script></body></html>

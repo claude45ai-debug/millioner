@@ -1,0 +1,10 @@
+{
+  "name": "millionaire",
+  "version": "0.1.0",
+  "description": "Кто хочет стать миллионером для стрима",
+  "author": "me",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win portable --publish never" },
+  "devDependencies": { "electron": "^38.0.0", "electron-builder": "^26.0.0" },
+  "build": { "appId": "local.millionaire", "productName": "Millionaire", "files": ["main.js", "preload.js", "ui/**"] }
+}
