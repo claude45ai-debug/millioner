@@ -2,23 +2,32 @@ const PRIZES = [1000, 2000, 3000, 5000, 10000, 15000, 25000, 35000, 50000, 10000
 const SAFE = [5, 10]; // несгораемые вопросы
 const $ = id => document.getElementById(id);
 let questions = DEFAULT_QUESTIONS, s, board, cam, pc, remoteCam, timerId, send = () => {};
-let lost = 0;
+let lost = 0, soundId = 0, volume = 0.7;
+// Два канала: music (длинные, по одному) и fx (короткие, поверх). Звук едет в state, поэтому играет у обоих.
+const music = (name, loop = false) => { s.music = { name, loop, id: Date.now() + '-' + ++soundId }; };
+const fx = name => { s.fx = { name, id: Date.now() + '-' + ++soundId }; };
+const background = () => music(s.index >= 10 ? 'bg_big' : 'bg', true);
+const MANUAL = { welcome: 'Приветствие игрока', rules: 'Объяснение правил', rules_end: 'Правила объяснены', start: 'Начало игры',
+  first_question: 'Итак, первый вопрос', clock: 'Часы (игрок думает)', accepted: 'Ответ принят на рассмотрение',
+  accepted_host: 'Ответ принят, говорит ведущий', intrigue: 'Интрига перед ответом' };
 
 function newGame() {
   clearInterval(timerId);
   s = { hostName: params.get('name'), playerName: s ? s.playerName : 'Игрок', index: 0, used: [false, false, false, false], win: 0 };
   setQuestion(0);
+  music(null); update();
 }
 function setQuestion(i) {
   clearInterval(timerId);
   const q = questions[i];
   Object.assign(s, { index: i, number: i + 1, stake: PRIZES[i], circle: 'number', question: q.q, answers: q.answers,
-    selected: null, correct: null, wrong: [], hidden: [], heart: false, status: '', timer: 0, result: null });
+    shown: false, selected: null, correct: null, wrong: [], hidden: [], heart: false, status: '', timer: 0, result: null });
   update();
 }
 
 function update() {
-  const q = questions[s.index], playing = s.result === null;
+  const q = questions[s.index], playing = s.result === null && s.shown;
+  s.volume = volume;
   $('title').textContent = `Вопрос ${s.number}: на кону ${money(s.stake)} · выигрыш ${money(s.win)}`;
   $('q').textContent = s.question;
   document.querySelectorAll('.ans button').forEach((b, i) => {
@@ -28,59 +37,76 @@ function update() {
   });
   $('reveal').disabled = !playing || s.selected === null;
   $('next').disabled = s.result !== 'right' || s.index === 14;
+  $('show').disabled = s.shown || s.result !== null;
   $('take').disabled = !(playing || (s.result === 'right' && s.index < 14));
   ['fifty', 'hall', 'call', 'heart'].forEach((id, i) => $(id).disabled = !playing || s.used[i]);
   $('pickup').disabled = !playing || !s.used[2] || s.timer > 0;
   $('info').textContent = s.status;
   // Верный ответ не попадает в state до открытия, поэтому игрок не может его подсмотреть
-  send({ type: 'state', state: s });
+  // Пока вопрос не открыт, игрок и эфир его не получают
+  const view = s.shown ? s : { ...s, question: '', answers: [] };
+  playSounds(view);
+  send({ type: 'state', state: view });
   if (board && !board.closed && board.document.querySelector('#stage')) {
-    renderBoard(board.document, s);
+    renderBoard(board.document, view);
     const vp = board.document.querySelector('#camPlayer video'), vh = board.document.querySelector('#camHost video');
     if (remoteCam && vp.srcObject !== remoteCam) vp.srcObject = remoteCam;
     if (cam && vh.srcObject !== cam) vh.srcObject = cam;
   }
 }
 
-document.querySelectorAll('.ans button').forEach((b, i) => b.onclick = () => { s.selected = i; update(); });
+document.querySelectorAll('.ans button').forEach((b, i) => b.onclick = () => { if (s.selected !== i) { s.selected = i; music('lock'); } update(); });
 $('reveal').onclick = () => {
   const right = questions[s.index].correct, pick = s.selected;
   clearInterval(timerId); s.timer = 0;
   if (pick === right) {
     Object.assign(s, { correct: right, result: 'right', win: s.stake, circle: 'stake', status: `Верно! Ваш выигрыш — ${money(s.stake)}` });
+    music(s.index === 14 ? 'win' : s.index === 0 ? 'correct_first' : 'correct');
   } else if (s.heart) {
     s.wrong.push(pick); Object.assign(s, { selected: null, heart: false, status: 'Неверно, но ♥ даёт ещё одну попытку' });
+    fx(Math.random() < 0.5 ? 'wrong1' : 'wrong2'); background();
   } else {
     const safe = SAFE.filter(n => n <= s.index).pop();
     s.wrong.push(pick);
     Object.assign(s, { correct: right, result: 'lost', win: safe ? PRIZES[safe - 1] : 0 });
     s.status = `Неверно. Игра окончена, выигрыш — ${money(s.win)}`;
+    music(Math.random() < 0.5 ? 'wrong1' : 'wrong2');
   }
   update();
 };
-$('next').onclick = () => setQuestion(s.index + 1);
-$('take').onclick = () => { clearInterval(timerId); Object.assign(s, { result: 'taken', timer: 0, status: `Игрок забирает ${money(s.win)}` }); update(); };
+$('next').onclick = () => { setQuestion(s.index + 1); music('next'); update(); };
+$('show').onclick = () => { s.shown = true; background(); update(); };
+$('take').onclick = () => { clearInterval(timerId); Object.assign(s, { result: 'taken', timer: 0, status: `Игрок забирает ${money(s.win)}` }); music('leave'); update(); };
 $('reset').onclick = () => { if (confirm('Начать новую игру?')) newGame(); };
 $('fifty').onclick = () => {
   const bad = [0, 1, 2, 3].filter(i => i !== questions[s.index].correct && !s.wrong.includes(i));
   bad.sort(() => Math.random() - 0.5);
-  s.used[0] = true; s.hidden = bad.slice(0, 2);
+  s.used[0] = true; fx('fifty'); s.hidden = bad.slice(0, 2);
   if (s.hidden.includes(s.selected)) s.selected = null;
   update();
 };
 $('hall').onclick = () => { s.used[1] = true; s.status = 'Помощь зала'; update(); };
-$('call').onclick = () => { s.used[2] = true; s.status = 'Звоните другу!'; update(); };
+$('call').onclick = () => { s.used[2] = true; s.status = 'Звоните другу!'; music('calling', true); update(); };
 $('pickup').onclick = () => {
   clearInterval(timerId);
   const end = Date.now() + 60000;
-  s.timer = 60; update();
+  s.timer = 60; music('clock', true); update();
   timerId = setInterval(() => {
     s.timer = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-    if (!s.timer) { clearInterval(timerId); s.status = 'Время звонка вышло'; }
+    if (!s.timer) { clearInterval(timerId); s.status = 'Время звонка вышло'; music('lock'); }
     update();
   }, 500);
 };
 $('heart').onclick = () => { s.used[3] = true; s.heart = true; s.status = 'Право на ошибку включено'; update(); };
+
+for (const [name, label] of Object.entries(MANUAL)) {
+  const b = document.createElement('button');
+  b.textContent = '▶ ' + label;
+  b.onclick = () => { music(name); update(); };
+  $('sounds').append(b);
+}
+$('stopSound').onclick = () => { music(null); update(); };
+$('volume').oninput = e => { volume = Number(e.target.value); update(); };
 
 $('openBoard').onclick = () => { board = window.open('board.html', 'board'); setTimeout(update, 500); setTimeout(update, 1500); };
 $('file').onchange = async e => {

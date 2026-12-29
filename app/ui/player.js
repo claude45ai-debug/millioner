@@ -7,6 +7,7 @@ let send = () => {};
 function paint() {
   if (!state) return;
   renderBoard(doc(), state);
+  playSounds(state);
 }
 
 async function onMessage(m) {

@@ -20,6 +20,21 @@ function renderBoard(doc, s) {
   });
 }
 
+const players = { music: new Audio(), fx: new Audio() }, played = {};
+function playSounds(s) {
+  for (const [channel, audio] of Object.entries(players)) {
+    audio.volume = s.volume ?? 0.7;
+    const cue = s[channel];
+    if (!cue || played[channel] === cue.id) continue;
+    played[channel] = cue.id;
+    audio.pause();
+    if (!cue.name) continue;
+    audio.src = 'sounds/' + cue.name + '.mp3';
+    audio.loop = !!cue.loop;
+    audio.play().catch(() => {});
+  }
+}
+
 function connect(role, onMessage) {
   let ws, stopped = false;
   const send = m => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };

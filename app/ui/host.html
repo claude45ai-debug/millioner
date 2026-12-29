@@ -4,9 +4,12 @@
   <div class="row"><button id="openBoard">Открыть окно эфира (для OBS)</button><label style="margin:0">Свои вопросы: <input type="file" id="file" accept=".json"></label></div>
   <h2 id="title"></h2><p id="q"></p>
   <div class="row ans"><button></button><button></button><button></button><button></button></div>
-  <div class="row"><button id="reveal">Открыть ответ</button><button id="next">Следующий вопрос</button><button id="take">Забрать деньги</button><button id="reset">Новая игра</button></div>
+  <div class="row"><button id="show">Показать вопрос</button><button id="reveal">Открыть ответ</button><button id="next">Следующий вопрос</button><button id="take">Забрать деньги</button><button id="reset">Новая игра</button></div>
   <div class="row"><button id="fifty">50:50</button><button id="hall">Помощь зала</button><button id="call">Звонок другу</button><button id="pickup">Трубку подняли (60 с)</button><button id="heart">♥ Право на ошибку</button></div>
   <p id="info"></p>
+  <h3>Звуки вручную</h3>
+  <div class="row" id="sounds"></div>
+  <div class="row"><button id="stopSound">⏹ Остановить музыку</button><label style="margin:0">Громкость <input id="volume" type="range" min="0" max="1" step="0.05" value="0.7"></label></div>
 </main>
 <aside>
   <b id="online">Игрок не подключён</b>
