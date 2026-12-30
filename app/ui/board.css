@@ -1,20 +1,45 @@
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
-body{background:#0b1440 radial-gradient(#ffffff22 1px,transparent 1px) 0 0/14px 14px;color:#fff;font-family:Jost,Segoe UI,Arial,sans-serif;display:grid;place-items:center}
-#stage{width:min(100vw,177.78vh);height:min(56.25vw,100vh);position:relative;font-size:min(1vw,1.778vh)}
-.cam{position:absolute;top:8%;width:30%;height:47%;border:.15em solid #8ea2ff;border-radius:1em;background:#000}
-.cam video{width:100%;height:100%;object-fit:cover;border-radius:1em}
-.cam span{position:absolute;bottom:-1.4em;left:20%;width:60%;text-align:center;background:#12215f;border:.1em solid #8ea2ff;border-radius:2em;padding:.4em;font-size:1.4em}
-#camHost{right:1%}#camPlayer{left:1%}
-#win{position:absolute;top:3%;width:100%;text-align:center;font-size:2em}#win small{display:block;font-size:.5em;opacity:.6}
-#circle{position:absolute;left:38.5%;top:14%;width:23%;aspect-ratio:1;border-radius:50%;border:1em solid #8ea2ff;background:#0a0f2e;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:1em}
-#label{font-size:1.8em}#value{font-size:3.2em;font-weight:700}
-#status{position:absolute;top:56%;width:100%;text-align:center;font-size:1.3em;min-height:1.5em}
-#lines{position:absolute;top:61%;width:100%;display:flex;justify-content:center;gap:1em}
-#lines b{border:.1em solid #8ea2ff;background:#16277a;border-radius:2em;padding:.3em 1em;font-size:1.4em;min-width:3.6em;text-align:center}
-#lines b.used{opacity:.3}#lines b.on{background:#d6336c}
-.hex{background:linear-gradient(#1f3aa8,#0f1f66);clip-path:polygon(4% 50%,8% 0,92% 0,96% 50%,92% 100%,8% 100%)}
-#question{position:absolute;left:16%;width:68%;top:69%;height:14%;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 7%;font-size:1.7em}
-#answers{position:absolute;left:16%;width:68%;top:84.5%;display:grid;grid-template-columns:1fr 1fr;gap:.8em}
-#answers div{padding:.55em 10%;font-size:1.5em;min-height:2.4em}
-#answers div.sel{background:#e8b100;color:#000}#answers div.correct{background:#22c75a;color:#000}#answers div.wrong{background:#c62828}
-#answers div.gone{visibility:hidden}
+body{background:radial-gradient(ellipse at 50% 30%,#1d3486 0,#0b1440 55%,#070d2b 100%);color:#fff;font-family:Jost,"Century Gothic",Segoe UI,Arial,sans-serif;display:grid;place-items:center}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(#ffffff26 1px,transparent 1.500px) 0 0/14px 14px}
+#stage{width:min(100vw,177.78vh);height:min(56.25vw,100vh);position:relative;font-size:min(1vw,1.778vh);animation:appear 1s ease both}
+@keyframes appear{from{opacity:0;transform:scale(1.03)}}
+#deco{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#8ea2ff;stroke-width:2;opacity:.6}
+#deco polyline{vector-effect:non-scaling-stroke}#deco .thin{opacity:.45}
+
+.cam{position:absolute;top:8%;width:30.500%;height:47%}
+#camPlayer{left:0}#camHost{right:0}
+.frame{width:100%;height:100%;border:.2em solid #8ea2ff;border-radius:1em;background:#000;overflow:hidden;box-shadow:0 0 2em #5b74ff55}
+#camPlayer .frame{transform:perspective(60em) rotateY(11deg)}
+#camHost .frame{transform:perspective(60em) rotateY(-11deg)}
+.frame video{width:100%;height:100%;object-fit:cover}
+.cam span{position:absolute;bottom:-1.300em;left:19%;width:62%;text-align:center;padding:.400em;font-size:1.400em;z-index:1;isolation:isolate}
+
+/* шестиугольник с тонкой светящейся рамкой */
+.hex,.cam span{clip-path:polygon(0 50%,1.400em 0,calc(100% - 1.400em) 0,100% 50%,calc(100% - 1.400em) 100%,1.400em 100%);background:#8ea2ff;position:relative;isolation:isolate}
+.cam span{position:absolute}
+.hex::before,.cam span::before{content:"";position:absolute;inset:2px;z-index:-1;clip-path:inherit;background:#172b80 linear-gradient(#ffffff1c,#00000040);transition:background-color .45s ease}
+
+#win{position:absolute;top:3%;width:100%;text-align:center;font-size:2em}#win small{display:block;font-size:.500em;opacity:.6;letter-spacing:.150em}#win i{font-style:normal;display:inline-block}
+
+#circle{position:absolute;left:38.500%;top:13.500%;width:23%;aspect-ratio:1;perspective:60em}
+#card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.100s cubic-bezier(.6,-.2,.3,1.200)}
+#card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:50%;border:1em solid #8ea2ff;background:#0a0f2e;display:flex;flex-direction:column;justify-content:center;align-items:center;backface-visibility:hidden;box-shadow:0 0 0 .250em #5566c8,0 0 3em #6d86ff88;overflow:hidden}
+.back{transform:rotateY(180deg);background:#fff}.back img{width:100%;height:100%;object-fit:cover}
+#label{font-size:1.800em;letter-spacing:.050em}#value{font-size:3.200em;font-weight:700}
+
+#status{position:absolute;top:54.500%;width:100%;text-align:center;font-size:1.300em;min-height:1.500em}
+#lines{position:absolute;top:58.500%;width:100%;display:flex;justify-content:center;gap:1em}
+#lines b{border:.150em solid #8ea2ff;background:#16277a;border-radius:2em;height:2.300em;min-width:4.200em;font-size:1.350em;display:grid;place-items:center;transition:opacity .5s,transform .5s,background-color .5s}
+#lines svg{height:1.500em;width:1.500em;fill:none;stroke:#fff;stroke-width:1.600;stroke-linecap:round;stroke-linejoin:round}
+#lines b.used{opacity:.3;transform:scale(.92)}#lines b.on{background:#d6336c;animation:pulse 1.200s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12);box-shadow:0 0 1.200em #ff5b92}}
+
+#question{position:absolute;left:16%;width:68%;top:66.500%;height:13.500%;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 7%;font-size:1.700em}
+#answers{position:absolute;left:16%;width:68%;top:82%;display:grid;grid-template-columns:1fr 1fr;gap:.600em 1em;font-size:1em}
+#answers div{display:flex;align-items:center;padding:.300em 10%;font-size:1.450em;height:2.300em;transition:opacity .6s ease,transform .6s ease,color .45s;white-space:pre-wrap}
+#answers div.sel::before{background-color:#e8b100}#answers div.sel{color:#000}
+#answers div.correct::before{background-color:#22c75a}#answers div.correct{color:#000;animation:blink .55s ease-in-out 3}
+#answers div.wrong::before{background-color:#c62828}
+#answers div.gone{opacity:0;transform:scale(.85)}
+@keyframes blink{50%{filter:brightness(1.700)}}

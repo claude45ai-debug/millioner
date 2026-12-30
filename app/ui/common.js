@@ -2,20 +2,36 @@
 const params = new URLSearchParams(location.search);
 const money = n => n.toLocaleString('ru-RU') + ' ₽';
 
+// Меняет текст и плавно показывает новый
+function setText(el, text, delay = 0) {
+  if (el.textContent === text) return;
+  el.textContent = text;
+  if (text) el.animate([{ opacity: 0, transform: 'translateY(.4em)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay, easing: 'ease-out', fill: 'backwards' });
+}
+
+// Круг: 8 секунд показывает вопрос или сумму, 4 секунды логотип
+function spinCircle(doc, key) {
+  const card = doc.querySelector('#card');
+  if (card.dataset.key !== key) { card.dataset.key = key; card.dataset.since = Date.now(); card.classList.remove('flip'); }
+  if (!card.dataset.timer) card.dataset.timer = setInterval(() => card.classList.toggle('flip', (Date.now() - card.dataset.since) % 12000 > 8000), 500);
+}
+
 function renderBoard(doc, s) {
   const $ = q => doc.querySelector(q);
   $('#camHost span').textContent = s.hostName;
   $('#camPlayer span').textContent = s.playerName;
-  $('#win i').textContent = money(s.win);
-  $('#label').textContent = s.circle === 'stake' ? 'НА КОНУ' : 'ВОПРОС';
-  $('#value').textContent = s.circle === 'stake' ? money(s.stake) : s.number;
-  $('#status').textContent = s.timer > 0 ? `Звонок другу: ${s.timer} сек` : s.status;
+  setText($('#win i'), money(s.win));
+  setText($('#label'), s.circle === 'stake' ? 'НА КОНУ' : 'ВОПРОС');
+  setText($('#value'), String(s.circle === 'stake' ? money(s.stake) : s.number));
+  spinCircle(doc, s.circle + s.number);
+  if (s.timer > 0) $('#status').textContent = `Звонок другу: ${s.timer} сек`;
+  else setText($('#status'), s.status);
   doc.querySelectorAll('#lines b').forEach((b, i) => {
     b.className = i === 3 && s.heart ? 'on' : s.used[i] ? 'used' : '';
   });
-  $('#question').textContent = s.question;
+  setText($('#question'), s.question);
   doc.querySelectorAll('#answers div').forEach((d, i) => {
-    d.textContent = s.answers[i] ? 'ABCD'[i] + '   ' + s.answers[i] : '';
+    setText(d, s.answers[i] ? 'ABCD'[i] + '   ' + s.answers[i] : '', 250 + i * 180);
     d.className = 'hex ' + (s.correct === i ? 'correct' : s.wrong.includes(i) ? 'wrong' : s.hidden.includes(i) ? 'gone' : s.selected === i ? 'sel' : '');
   });
 }

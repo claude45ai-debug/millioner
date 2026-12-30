@@ -9,3 +9,7 @@ label{display:block;margin:10px 0}label input{display:block;width:100%}
 video{width:100%;background:#000;border-radius:8px}
 #alarm{position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:9}#alarm[hidden]{display:none}
 #alarm div{background:#a11616;padding:40px;border-radius:16px;text-align:center;font-size:24px}
+body{animation:page .6s ease both}@keyframes page{from{opacity:0}}
+button{transition:background-color .25s,transform .12s,opacity .25s,border-color .25s}
+button:not(:disabled):hover{background:#2740b5}button:not(:disabled):active{transform:scale(.96)}
+#alarm div{animation:pop .35s cubic-bezier(.2,1.5,.4,1) both}@keyframes pop{from{transform:scale(.6);opacity:0}}
