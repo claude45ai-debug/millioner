@@ -2,6 +2,7 @@ const PRIZES = [1000, 2000, 3000, 5000, 10000, 15000, 25000, 35000, 50000, 10000
 const SAFE = [5, 10]; // несгораемые вопросы
 const $ = id => document.getElementById(id);
 let questions = DEFAULT_QUESTIONS, s, board, cam, pc, remoteCam, timerId, send = () => {};
+const cams = { player: { r: 0, m: false }, host: { r: 0, m: false } };
 let lost = 0, soundId = 0, volume = 0.7;
 // Два канала: music (длинные, по одному) и fx (короткие, поверх). Звук едет в state, поэтому играет у обоих.
 const music = (name, loop = false) => { s.music = { name, loop, id: Date.now() + '-' + ++soundId }; };
@@ -28,6 +29,10 @@ function setQuestion(i) {
 function update() {
   const q = questions[s.index], playing = s.result === null && s.shown;
   s.volume = volume;
+  s.cams = cams;
+  orient($('playerCam'), cams.player);
+  orient($('hostCam'), cams.host);
+  if (cam && $('hostCam').srcObject !== cam) $('hostCam').srcObject = cam;
   $('title').textContent = `Вопрос ${s.number}: на кону ${money(s.stake)} · выигрыш ${money(s.win)}`;
   $('q').textContent = s.question;
   document.querySelectorAll('.ans button').forEach((b, i) => {
@@ -41,6 +46,7 @@ function update() {
   $('take').disabled = !(playing || (s.result === 'right' && s.index < 14));
   ['fifty', 'hall', 'call', 'heart'].forEach((id, i) => $(id).disabled = !playing || s.used[i]);
   $('pickup').disabled = !playing || !s.used[2] || s.timer > 0;
+  $('stopTimer').disabled = !playing || !(s.timer > 0 || s.music?.name === 'calling');
   $('info').textContent = s.status;
   // Верный ответ не попадает в state до открытия, поэтому игрок не может его подсмотреть
   // Пока вопрос не открыт, игрок и эфир его не получают
@@ -78,25 +84,30 @@ $('next').onclick = () => { setQuestion(s.index + 1); music('next'); update(); }
 $('show').onclick = () => { s.shown = true; background(); update(); };
 $('take').onclick = () => { clearInterval(timerId); Object.assign(s, { result: 'taken', timer: 0, status: `Игрок забирает ${money(s.win)}` }); music('leave'); update(); };
 $('reset').onclick = () => { if (confirm('Начать новую игру?')) newGame(); };
+// 50:50: остаются верный и один случайный неверный
 $('fifty').onclick = () => {
-  const bad = [0, 1, 2, 3].filter(i => i !== questions[s.index].correct && !s.wrong.includes(i));
-  bad.sort(() => Math.random() - 0.5);
-  s.used[0] = true; fx('fifty'); s.hidden = bad.slice(0, 2);
+  const right = questions[s.index].correct;
+  const wrong = [0, 1, 2, 3].filter(i => i !== right && !s.wrong.includes(i));
+  const keep = wrong[Math.floor(Math.random() * wrong.length)];
+  s.hidden = [0, 1, 2, 3].filter(i => i !== right && i !== keep);
+  s.used[0] = true;
   if (s.hidden.includes(s.selected)) s.selected = null;
+  fx('fifty');
   update();
 };
 $('hall').onclick = () => { s.used[1] = true; s.status = 'Помощь зала'; update(); };
 $('call').onclick = () => { s.used[2] = true; s.status = 'Звоните другу!'; music('calling', true); update(); };
 $('pickup').onclick = () => {
   clearInterval(timerId);
-  const end = Date.now() + 60000;
-  s.timer = 60; music('clock', true); update();
+  const end = Date.now() + 30000;
+  s.timer = 30; music('clock', true); update();
   timerId = setInterval(() => {
     s.timer = Math.max(0, Math.ceil((end - Date.now()) / 1000));
     if (!s.timer) { clearInterval(timerId); s.status = 'Время звонка вышло'; music('lock'); }
     update();
   }, 500);
 };
+$('stopTimer').onclick = () => { clearInterval(timerId); s.timer = 0; s.status = 'Звонок окончен'; background(); update(); };
 $('heart').onclick = () => { s.used[3] = true; s.heart = true; s.status = 'Право на ошибку включено'; update(); };
 
 for (const [name, label] of Object.entries(MANUAL)) {
@@ -107,6 +118,13 @@ for (const [name, label] of Object.entries(MANUAL)) {
 }
 $('stopSound').onclick = () => { music(null); update(); };
 $('volume').oninput = e => { volume = Number(e.target.value); update(); };
+
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => {
+  const c = cams[b.dataset.cam];
+  if (b.dataset.act === 'turn') c.r = (c.r + 90) % 360;
+  else c.m = !c.m;
+  update();
+});
 
 $('openBoard').onclick = () => { board = window.open('board.html', 'board'); setTimeout(update, 500); setTimeout(update, 1500); };
 $('file').onchange = async e => {

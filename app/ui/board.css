@@ -1,14 +1,13 @@
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
-body{background:radial-gradient(ellipse at 50% 30%,#1d3486 0,#0b1440 55%,#070d2b 100%);color:#fff;font-family:Jost,"Century Gothic",Segoe UI,Arial,sans-serif;display:grid;place-items:center}
-body::before{content:"";position:fixed;inset:0;background:radial-gradient(#ffffff26 1px,transparent 1.500px) 0 0/14px 14px}
+body{background:radial-gradient(#ffffff26 1px,transparent 1.5px) 0 0/14px 14px,radial-gradient(ellipse at 50% 30%,#1d3486 0,#0b1440 55%,#070d2b 100%);color:#fff;font-family:Jost,"Century Gothic",Segoe UI,Arial,sans-serif;display:grid;place-items:center}
 #stage{width:min(100vw,177.78vh);height:min(56.25vw,100vh);position:relative;font-size:min(1vw,1.778vh);animation:appear 1s ease both}
 @keyframes appear{from{opacity:0;transform:scale(1.03)}}
 #deco{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#8ea2ff;stroke-width:2;opacity:.6}
 #deco polyline{vector-effect:non-scaling-stroke}#deco .thin{opacity:.45}
 
-.cam{position:absolute;top:8%;width:30.500%;height:47%}
+.cam{z-index:1;position:absolute;top:8%;width:30.500%;height:47%}
 #camPlayer{left:0}#camHost{right:0}
-.frame{width:100%;height:100%;border:.2em solid #8ea2ff;border-radius:1em;background:#000;overflow:hidden;box-shadow:0 0 2em #5b74ff55}
+.frame{width:100%;height:100%;border:.2em solid #8ea2ff;border-radius:1em;background:#000;position:relative;container-type:size;opacity:1;overflow:hidden;box-shadow:0 0 2em #5b74ff55}
 #camPlayer .frame{transform:perspective(60em) rotateY(11deg)}
 #camHost .frame{transform:perspective(60em) rotateY(-11deg)}
 .frame video{width:100%;height:100%;object-fit:cover}
@@ -37,9 +36,8 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(#fffff
 
 #question{position:absolute;left:16%;width:68%;top:66.500%;height:13.500%;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 7%;font-size:1.700em}
 #answers{position:absolute;left:16%;width:68%;top:82%;display:grid;grid-template-columns:1fr 1fr;gap:.600em 1em;font-size:1em}
-#answers div{display:flex;align-items:center;padding:.300em 10%;font-size:1.450em;height:2.300em;transition:opacity .6s ease,transform .6s ease,color .45s;white-space:pre-wrap}
+#answers div{display:flex;align-items:center;padding:.300em 10%;font-size:1.450em;height:2.300em;white-space:pre-wrap}
 #answers div.sel::before{background-color:#e8b100}#answers div.sel{color:#000}
 #answers div.correct::before{background-color:#22c75a}#answers div.correct{color:#000;animation:blink .55s ease-in-out 3}
 #answers div.wrong::before{background-color:#c62828}
-#answers div.gone{opacity:0;transform:scale(.85)}
 @keyframes blink{50%{filter:brightness(1.700)}}

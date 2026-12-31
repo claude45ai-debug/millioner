@@ -5,7 +5,7 @@
   <h2 id="title"></h2><p id="q"></p>
   <div class="row ans"><button></button><button></button><button></button><button></button></div>
   <div class="row"><button id="show">Показать вопрос</button><button id="reveal">Открыть ответ</button><button id="next">Следующий вопрос</button><button id="take">Забрать деньги</button><button id="reset">Новая игра</button></div>
-  <div class="row"><button id="fifty">50:50</button><button id="hall">Помощь зала</button><button id="call">Звонок другу</button><button id="pickup">Трубку подняли (60 с)</button><button id="heart">♥ Право на ошибку</button></div>
+  <div class="row"><button id="fifty">50:50</button><button id="hall">Помощь зала</button><button id="call">Звонок другу</button><button id="pickup">Трубку подняли (30 с)</button><button id="stopTimer">⏹ Стоп таймер</button><button id="heart">♥ Право на ошибку</button></div>
   <p id="info"></p>
   <h3>Звуки вручную</h3>
   <div class="row" id="sounds"></div>
@@ -14,7 +14,10 @@
 <aside>
   <b id="online">Игрок не подключён</b>
   <p id="guardText"></p>
-  <p>Камера игрока</p><video id="playerCam" autoplay playsinline muted></video><audio id="playerVoice" autoplay></audio>
+  <p>Камера игрока</p><div class="pv"><video id="playerCam" autoplay playsinline muted></video></div>
+  <div class="row"><button data-cam="player" data-act="turn">↻ Повернуть на 90°</button><button data-cam="player" data-act="mirror">⇋ Зеркально</button></div><audio id="playerVoice" autoplay></audio>
+  <p>Моя камера</p><div class="pv"><video id="hostCam" autoplay playsinline muted></video></div>
+  <div class="row"><button data-cam="host" data-act="turn">↻ Повернуть на 90°</button><button data-cam="host" data-act="mirror">⇋ Зеркально</button></div>
   <p>Экран игрока (в эфир не идёт)</p><video id="playerScreen" autoplay playsinline muted></video>
 </aside>
 <div id="alarm" hidden><div><p>⚠ ОПАСНОСТЬ</p><p id="alarmText"></p><button id="alarmOk">Понял</button></div></div>

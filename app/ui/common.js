@@ -16,10 +16,22 @@ function spinCircle(doc, key) {
   if (!card.dataset.timer) card.dataset.timer = setInterval(() => card.classList.toggle('flip', (Date.now() - card.dataset.since) % 12000 > 8000), 500);
 }
 
+// Поворот по 90° и зеркало. Боком ширина и высота видео меняются местами (cqw/cqh — размеры рамки)
+function orient(video, o = { r: 0, m: false }) {
+  const side = o.r % 180 !== 0;
+  Object.assign(video.style, {
+    position: 'absolute', left: '50%', top: '50%',
+    width: side ? '100cqh' : '100%', height: side ? '100cqw' : '100%',
+    transform: `translate(-50%, -50%) scaleX(${o.m ? -1 : 1}) rotate(${o.r}deg)`
+  });
+}
+
 function renderBoard(doc, s) {
   const $ = q => doc.querySelector(q);
   $('#camHost span').textContent = s.hostName;
   $('#camPlayer span').textContent = s.playerName;
+  orient($('#camHost video'), s.cams?.host);
+  orient($('#camPlayer video'), s.cams?.player);
   setText($('#win i'), money(s.win));
   setText($('#label'), s.circle === 'stake' ? 'НА КОНУ' : 'ВОПРОС');
   setText($('#value'), String(s.circle === 'stake' ? money(s.stake) : s.number));
@@ -31,8 +43,8 @@ function renderBoard(doc, s) {
   });
   setText($('#question'), s.question);
   doc.querySelectorAll('#answers div').forEach((d, i) => {
-    setText(d, s.answers[i] ? 'ABCD'[i] + '   ' + s.answers[i] : '', 250 + i * 180);
-    d.className = 'hex ' + (s.correct === i ? 'correct' : s.wrong.includes(i) ? 'wrong' : s.hidden.includes(i) ? 'gone' : s.selected === i ? 'sel' : '');
+    setText(d, s.answers[i] && !s.hidden.includes(i) ? 'ABCD'[i] + '   ' + s.answers[i] : '', 250 + i * 180);
+    d.className = 'hex ' + (s.correct === i ? 'correct' : s.wrong.includes(i) ? 'wrong' : s.selected === i ? 'sel' : '');
   });
 }
 
